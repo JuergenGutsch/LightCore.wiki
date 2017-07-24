@@ -1,9 +1,9 @@
 # Documentation for LightCore 1.0 - 1.5.1
 
-The LightCore documentation contains an [Introduction](.#introduction), informations about [XML-Configuration](#) and a lot more.
+The LightCore documentation contains an [Introduction](#introduction), informations about [XML-Configuration](#) and a lot more.
 
 ## Index
-* [Introduction](.#introduction)
+* [Introduction](#introduction)
 * more coming soon...
 
 You will find additional informations under the following blogposts.
