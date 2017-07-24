@@ -46,7 +46,7 @@ Aside this, there are a few optional components:
 
 * Optional adapter for LightCore to use with the CSL (Common Service Locator)
 
-#### Additional files within the deployment of LightCore
+Additional files within the deployment of LightCore
 
 **LightCore.xsd**
 
