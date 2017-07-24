@@ -1,9 +1,9 @@
 # Documentation for LightCore 1.0 - 1.5.1
 
-The LightCore documentation contains an [Introduction](#), informations about [XML-Configuration](#) and a lot more.
+The LightCore documentation contains an [Introduction](.#introduction), informations about [XML-Configuration](#) and a lot more.
 
 ## Index
-* [Introduction](https://github.com/JuergenGutsch/LightCore/wiki/LightCore-1.0-to-1.5.1-Documentation#Introduction)
+* [Introduction](.#introduction)
 * more coming soon...
 
 You will find additional informations under the following blogposts.
@@ -20,7 +20,7 @@ You will find additional informations under the following blogposts.
 * [Topics on myCSharp.de with the search term "lightcore"](http://www.mycsharp.de/wbb2/search.php?searchstring=lightcore&boardids%5B%5D=*&send=send)
 * [Topics on stackoverflow.com with the tag "lightcore""](http://stackoverflow.com/tags/lightcore)
 
-## [Introduction](#introduction)
+## Introduction
 
 You will learn the basics of LightCore with this introduction.
 For the advanced features, please choose on the right menu bar.
