@@ -1,10 +1,11 @@
 # Documentation for LightCore 1.0 - 1.5.1
 
-The LightCore documentation contains an [Introduction](#introduction), informations about [XML-Configuration](#) and a lot more.
+The LightCore documentation contains an [Introduction](#introduction), informations about [XML-Configuration](#xml-configuration) and a lot more.
 
 ## Index
 * [Introduction](#introduction)
 * [Advanced features](#advanced-features)
+* [XML configuration](#xml-configuration)
 * more coming soon...
 
 You will find additional informations under the following blogposts.
@@ -86,7 +87,7 @@ builder.Register(typeOfContract, typeOfImplementation);
 ```
 
 Another option is the use of delegates / lambda expressions for registerations. These are fast and flexible on resolution.
-With the argument (in the code below c), it`s possible to take advance of the container to resolve inner dependencies. This way, you can build a huge object hierarchy only with delegates.
+With the argument (in the code below c), it's possible to take advance of the container to resolve inner dependencies. This way, you can build a huge object hierarchy only with delegates.
 ```csharp
 builder.Register<IFoo>(c => new Foo());
 builder.Register<IFoo>(c => new Foo(c.Resolve<IBar>()));
@@ -100,7 +101,7 @@ If this is not enough, you can write your own implementation of a **Registration
 
 ### Container injection
 
-Dependency injection cannot be used everywhere, and it`s also not supposed to do so. 
+Dependency injection cannot be used everywhere, and it's also not supposed to do so. 
 There is an alternative to use LightCore as a service locator to get instances.
 
 That can be instances, which are only valid in a methodscope -therefore local variables. 
@@ -180,9 +181,9 @@ public FooBar(IEnumerable<IFooPlugin> fooPlugins)
 
 #### Factory
 
-If a **Func<T>** dependency is requested, with one or more typearguments, LightCore creates a factory on-the-fly for injection.. Therefore it`s possible to use factories instead of container injection.
+If a **Func<T>** dependency is requested, with one or more typearguments, LightCore creates a factory on-the-fly for injection.. Therefore it's possible to use factories instead of container injection.
 
-It`s special, that the typearguments (T1, T2, TResult), all - except TResult - can used as constructor arguments. 
+It's special, that the typearguments (T1, T2, TResult), all - except TResult - can used as constructor arguments. 
 That means, LightCore generates a factory, and you pass arguments you like. The factory returns every time a new instance (transient behaviour).
 See the following example.
 
@@ -201,7 +202,7 @@ public FooBar(Func<FooRepository> factory, Func<string, int, FooRepository> fact
 
 Since .NET 4.0, a new type named **Lazy<T>** is available. To create a new lazy instance, you have to pass a factory (Func<T>). On the first reques to the value (.Value property), the factory will be called.
 You get the same instance on subsequent requests to the property.
-With this strategy, you can save performance, if it`s possible, not all services are needed every time, and it's the case, that the creation of an service takes very much time.
+With this strategy, you can save performance, if it's possible, not all services are needed every time, and it's the case, that the creation of an service takes very much time.
 
 ```csharp
 public FooBar(Lazy<FooService> lazyFooService)
@@ -215,7 +216,7 @@ public FooBar(Lazy<FooService> lazyFooService)
 
 There exists not only a few cases, ony a concrete class is available, and the concrete class have dependencies e.g. to abstractions.
 If e.g. a FooService is requested, and the FooService has a dependency to a ILogger, LightCore automatically registers the concrete type (FooService) to itself and resolves it. 
-That means: The best constructor will be choosed and the dependencies injected, as by a usual dependency. If a concrete type used as dependency anywhere, the same will happend. This kind of resolution holds the lowest priority, if LightCore asking for RegistrationSource`s.
+That means: The best constructor will be choosed and the dependencies injected, as by a usual dependency. If a concrete type used as dependency anywhere, the same will happend. This kind of resolution holds the lowest priority, if LightCore asking for RegistrationSource's.
 
 FooService fooService = container.Resolve<FooService>(); // FooService is a concrete type.
 
@@ -225,3 +226,161 @@ public FooBar(FooService fooService)
     ILogger = fooService.Logger; // logger was injected by LightCore.
 }
 ```
+
+## XML Configuration
+
+The dependencices, arguments and more can be declared via XML, that gives you the advance to replace the configuration without recompilation.
+
+A disadvance is the missing strong typing, therefore write-, or runtime-failts can be happen.
+
+### Syntax
+
+With the XML-Syntax, all kinds of registrations are possible to use, except of delegates / lambda expressions and closed generic types. So, mostly everything that you can express with code, you can also express with XML.
+
+LightCore can read XML out of a standard .NET-configurationfile (app.config or web.config).
+For this, it's needed to add the LightCore sectionhandler in the configurationfile.
+It's important, that you name the section as **LightCoreConfiguration**.
+
+```xml
+<?xml version="1.0" encoding="utf-8" ?>
+<configuration>
+    <configSections>
+        <section name="LightCoreConfiguration" type="LightCore.Configuration.XamlConfigSectionHandler, LightCore.Configuration" />
+    </configSections>
+    [...]
+```
+
+A example configuration:
+
+```xml
+<LightCoreConfiguration xmlns="clr-namespace:LightCore.Configuration;assembly=LightCore.Configuration">
+    <LightCoreConfiguration.TypeAliases>
+        <TypeAlias Alias="HttpRequest" Type="LightCore.Integration.Web.Lifecycle.HttpRequestLifecycle, LightCore.Integration.Web" />
+    </LightCoreConfiguration.TypeAliases>
+    <LightCoreConfiguration.Registrations>
+        <Registration ContractType="LightCore.TestTypes.IRepository{2}, LightCore.TestTypes" ImplementationType="LightCore.TestTypes.Repository{2}, LightCore.TestTypes" />
+        <Registration ContractType="LightCore.TestTypes.IFoo" ImplementationType="LightCore.TestTypes.Foo">
+            <Registration.Arguments>
+                <Argument Value="Alexander" />
+                <Argument Value="44" Type="int" Name="AgeProperty"/>
+                <Argument Value="true" Type="bool" />
+            </Registration.Arguments>
+        </Registration>
+    </LightCoreConfiguration.Registrations>
+    <LightCoreConfiguration.RegistrationGroups>
+        <RegistrationGroup Name="Real">
+            <RegistrationGroup.Registrations>
+                <Registration ContractType="System.ComponentModel.IDisposable" ImplementationType="System.IO.Stream, mscorlib"/>
+            </RegistrationGroup.Registrations>
+        </RegistrationGroup>
+        <RegistrationGroup Name="Fake">
+            <RegistrationGroup.Registrations>
+                <Registration ContractType="System.ComponentModel.IDisposable" ImplementationType="MyDisposableType, MyProject"/>
+            </RegistrationGroup.Registrations>
+        </RegistrationGroup>
+    </LightCoreConfiguration.RegistrationGroups>
+</LightCoreConfiguration>
+```
+
+### Open generic types
+
+You can register open generic types using the common .NET Syntax:
+"LightCore.TestTypes.Repository`**2**, LightCore.TestTypes"
+
+or using the LightCore variant of syntax::
+"LightCore.TestTypes.Repository{**2**}, LightCore.TestTypes"
+
+The number in the registration represents how many typparameters the type contains, e.g. bspw. Repository<Foo, int>.
+
+### Aliase
+
+A concept withing the XML-configuration makes it possible to declare aliase for a type. That can be very helpful by often used types such as new lifecycles for LightCore.
+
+The aliases below are out-of-the-box registered and can be used immediately.
+
+### Type Aliases
+
+Is used for arguments of a registration.
+
+| Alias  | Type |
+| ------------- | ------------- |
+| Int32, Integer, int  | System.Int32, mscorlib  |
+| String, string  | System.String, mscorlib  |
+| Boolean, bool  | System.Boolean, mscorlib  |
+| Guid  | System.Guid, mscorlib  |
+
+### Lifecycle Type Aliases
+
+Is used to declare the default lifecycle (see top) or a lifecycle for a registration.
+(**LightCore.Integration.Web.dll** contains the **HttpRequestLifecycle** and have to be manually added to the aliases, if needed.
+
+Types in the XML-file have to be declared throught an alias or **fullqualified**.
+For example: "Name.Space.Class, Assembly" => "LightCore.Lifecycle.SingletonLifecycle, LightCore".
+
+| Alias  | Type |
+| ------------- | ------------- |
+| Transient  | LightCore.Lifecycle.TransientLifecycle, LightCore  |
+| Singleton  | LightCore.Lifecycle.SingletonLifecycle, LightCore  |
+| ThreadSingleton  | LightCore.Lifecycle.ThreadSingletonLifecycle, LightCore  |
+
+### LightCoreConfiguration Attributes
+
+| Attribute name  | Description | Valid values |
+| ------------- | ------------- | ------------- |
+| ActiveRegistrationGroups  | Optional attribute, which is used to declare the RegistrationGroups to use (the active and registered one). | Groupname which should be active, one group or a few, delimited by comma: "**XML**" or "**XML, Utils**". |
+| DefaultLifecycle  | Optional attribute, which declares the default-lifecycle for a registration.  | Alias or full qualified type for a lifecycle (implements ILifecycle interface). |
+
+### TypeAlias Attributes
+
+| Attribute name  | Description | Valid values |
+| ------------- | ------------- | ------------- |
+| Alias  | Alias name to be used. | A string. |
+| Type  | Type to which the alias points.  | A full qualified declaration, e.g.: "**LightCore.Lifecycle.SingletonLifecycle**, **LightCore**". |
+
+### Registration Attributes
+
+A registration can hold arguments and a registrationgroup registrations and again arguments.
+
+| Attribute name  | Description | Valid values |
+| ------------- | ------------- | ------------- |
+| ContractType  | Alias for a type or a full qualified type declaration, which is the contract. | A full qualified decleration, e.g.: "**TestProject.IFoo, TestProject**". |
+| ImplementationType  | Alias for a type or a full qualified type declaration, which is implementation.  | A full qualified decleration, e.g.: "**TestProject.IFoo, TestProject**". |
+| Lifecycle  | Optional Attribute for the default lifecycle which is used for registrations  | Alias or a full qualified type decleration for a lifecycle (implements ILifecycle interface). |
+| Enabled  | Optional attribute which means the registration is disabled on false and enabled on true. (default is: true).  | true or false. |
+
+### RegistrationGroup Attributes
+
+| Attribute name  | Description | Valid values |
+| ------------- | ------------- | ------------- |
+| Name  | A name for the group. | A string. |
+| Enabled  | Optional attribute which means the registration is disabled on false and enabled on true. (default is: true).  | true).	true or false. |
+
+### Configure LightTCore for XML
+
+LightCore can read registrations with **RegistrationModule** implementations (see: [Extensibility](#extensibility)). You can choose between the following variants:
+
+* with the app.config / web.config.
+```csharp
+var builder = new ContainerBuilder();
+RegistrationModule xamlModule = new XamlRegistrationModule();
+                    
+builder.RegisterModule(xamlModule);
+```
+* with a filename that points to a file contains the XML.
+```csharp
+var builder = new ContainerBuilder();
+string configurationFilePath = "LightCore-Configuration.xml";
+RegistrationModule xamlModule = new XamlRegistrationModule(configurationFilePath);
+                    
+builder.RegisterModule(xamlModule);
+```
+* with an stream instance, which contains the XML (e.g. from a database).
+```csharp
+var builder = new ContainerBuilder();
+Stream configurationStream = GetStreamFromDatabase();
+RegistrationModule xamlModule = new XamlRegistrationModule(configurationStream);
+                    
+builder.RegisterModule(xamlModule);
+```
+
+The different way's to register types are combinable.
