@@ -8,6 +8,7 @@ The LightCore documentation contains an [Introduction](#introduction), informati
 * [XML configuration](#xml-configuration)
 * [ASP.NET WebForms / MVC Integration](#aspnet-webforms-mvc-integration)
 * [Lifecycles](#lifecycles)
+* [Extensibility](#extensibility)
 * more coming soon...
 
 You will find additional informations under the following blogposts.
@@ -22,7 +23,7 @@ You will find additional informations under the following blogposts.
 
 ## Additional Resources
 * [Topics on myCSharp.de with the search term "lightcore"](http://www.mycsharp.de/wbb2/search.php?searchstring=lightcore&boardids%5B%5D=*&send=send)
-* [Topics on stackoverflow.com with the tag "lightcore""](http://stackoverflow.com/tags/lightcore)
+* [Topics on stackoverflow.com with the search term "lightcore""](https://stackoverflow.com/search?q=lightcore)
 
 ## Introduction
 
@@ -624,3 +625,58 @@ Its possible to change the default lifecycle within the XML configuration.
 ```
 
 You can find additional information to XML configuration on: [XML Configuration](#xml-configuration).
+
+## Extensibility
+
+LightCore can be extended on two points:
+
+1. Lifecycles
+2. Registration Modules
+
+### Lifecycles
+
+You will find more informationen about the existing lifecycles and the principle behind lifecycles on [Lifecycles](#lifecycles).
+
+To create a new lifecycle, your new class have to implement the interface **ILifecycle**.
+
+```csharp
+/// <summary>
+/// Represents a lifecycle where instances can be reused.
+/// </summary>
+public interface ILifecycle
+{
+
+    /// <summary>
+    /// Handle the reuse of instances.
+    /// </summary>
+    /// <param name="newInstanceResolver">The function for lazy get an instance.</param>
+    object ReceiveInstanceInLifecycle(Func<object> newInstanceResolver);
+}
+```
+
+A factory for the needed dependency is passed in the method. 
+This factory can be called and returns that result directly. That would be the same as the **TransientLifecycle** from LightCore.
+
+### Registration Modules
+
+The Xml-registration of LightCore contains a **RegistrationModule** implementation. This implementation makes possible, to read data out of the xml file and to postprocess the data, if needed.
+
+The abstract class for a new RegistrationModule is simple:
+
+```csharp
+/// <summary>
+/// Represents an abstract registration module for implementing custom registrations.
+/// </summary>
+public abstract class RegistrationModule
+{
+    /// <summary>
+    /// Registers all candidates.
+    /// </summary>
+    /// <param name="containerBuilder">The ContainerBuilder.</param>
+    public abstract void Register(IContainerBuilder containerBuilder);
+}
+```
+
+LightCore calls the **Register()**-method, in case of, that the module was added (registered) to LightCore.
+
+A possible implementation of a RegistrationModule could be a extension for convention-based registration.
