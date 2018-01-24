@@ -6,7 +6,7 @@ The LightCore documentation contains an [Introduction](#introduction), informati
 * [Introduction](#introduction)
 * [Advanced features](#advanced-features)
 * [XML configuration](#xml-configuration)
-* [ASP.NET WebForms / MVC Integration](#aspnet-webforms-mvc-integration)
+* [ASP.NET WebForms / MVC Integration](#aspnet-webforms--mvc-integration)
 * [Lifecycles](#lifecycles)
 * [Extensibility](#extensibility)
 
