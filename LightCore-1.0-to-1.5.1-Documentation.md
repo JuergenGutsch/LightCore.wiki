@@ -9,7 +9,6 @@ The LightCore documentation contains an [Introduction](#introduction), informati
 * [ASP.NET WebForms / MVC Integration](#aspnet-webforms-mvc-integration)
 * [Lifecycles](#lifecycles)
 * [Extensibility](#extensibility)
-* more coming soon...
 
 You will find additional informations under the following blogposts.
 
